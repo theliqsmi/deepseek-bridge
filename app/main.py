@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from pydantic import BaseModel
 
 #create our fastapi aplication
 app = FastAPI(
@@ -7,6 +8,11 @@ app = FastAPI(
         version="0.1.0"
         )
 
+#define the structure of incoming chat requests
+class ChatRequest(BaseModel):
+    message: str
+
+# define the root path of api    
 @app.get("/")
 def home():
     return{
@@ -14,8 +20,18 @@ def home():
             "status":"online"
             }
 
+# define the health path of api for health check
 @app.get("/health")
 def health_check():
     return {
             "status": "healthy"
             }
+
+# define the chat path of api
+@app.post("/chat")
+def chat(request: ChatRequest):
+    return {
+            "recived_message": request.message,
+            "status": "message recived"
+            }
+
