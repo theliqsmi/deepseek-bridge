@@ -2,35 +2,21 @@ from uuid import uuid4
 from time import time
 
 from app.schemas import (
-        AssistantMessage,
-        ChatCompletionChoice,
-        ChatCompletionRequest,
-        ChatCompletionResponse
-        )
-
-
-def create_mock_completion(
-        request: ChatCompletionRequest
-        ) -> ChatCompletionResponse:
-
-    from uuid import uuid4
-from time import time
-
-from app.schemas import (
-    AssistantMessage,
-    ChatCompletionChoice,
     ChatCompletionRequest,
-    ChatCompletionResponse
+    ChatCompletionResponse,
+    ChatCompletionChoice,
+    AssistantMessage
 )
 
+from app.providers.base import BaseProvider
 
-def create_mock_completion(
-    request: ChatCompletionRequest
+
+async def create_completion(
+    request: ChatCompletionRequest,
+    provider: BaseProvider
 ) -> ChatCompletionResponse:
 
-    last_message = request.messages[-1]
-
-    answer = f"You said: {last_message.content}"
+    answer = await provider.generate(request)
 
     return ChatCompletionResponse(
         id=f"chatcmpl-{uuid4().hex[:12]}",

@@ -1,17 +1,13 @@
 from fastapi import FastAPI
-from uuid import uuid4
-from time import time
 
-# Import our data models from schemas.py
 from app.schemas import (
-    AssistantMessage,
-    ChatCompletionChoice,
     ChatCompletionRequest,
     ChatCompletionResponse
 )
 
+from app.services.chat import create_completion
+from app.providers.mock import MockProvider
 
-# ---------- Application ----------
 
 app = FastAPI(
     title="DeepSeek Bridge",
@@ -20,7 +16,9 @@ app = FastAPI(
 )
 
 
-# ---------- Basic endpoints ----------
+# Create our provider
+provider = MockProvider()
+
 
 @app.get("/")
 def home():
@@ -37,28 +35,12 @@ def health_check():
     }
 
 
-# ---------- Chat completion endpoint ----------
-
 @app.post(
     "/v1/chat/completions",
     response_model=ChatCompletionResponse
 )
-def create_chat_completion(request: ChatCompletionRequest):
+async def create_chat_completion(
+    request: ChatCompletionRequest
+):
 
-    last_message = request.messages[-1]
-
-    answer = f"You said: {last_message.content}"
-
-    return ChatCompletionResponse(
-        id=f"chatcmpl-{uuid4().hex[:12]}",
-        created=int(time()),
-        model=request.model,
-        choices=[
-            ChatCompletionChoice(
-                index=0,
-                message=AssistantMessage(
-                    content=answer
-                )
-            )
-        ]
-    )
+    return await create_completion(request, provider)
